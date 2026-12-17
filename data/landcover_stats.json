@@ -1,0 +1,37 @@
+{
+  "total_ha": 571.31,
+  "classes": [
+    {
+      "id": 1,
+      "key": "water",
+      "name": "Tubuh Air",
+      "color": "#6fa8dc",
+      "ha": 0.64,
+      "pct": 0.1
+    },
+    {
+      "id": 2,
+      "key": "veg",
+      "name": "Vegetasi",
+      "color": "#8fbc8f",
+      "ha": 253.65,
+      "pct": 44.4
+    },
+    {
+      "id": 3,
+      "key": "built",
+      "name": "Lahan Terbangun",
+      "color": "#7b8fa1",
+      "ha": 190.62,
+      "pct": 33.4
+    },
+    {
+      "id": 4,
+      "key": "open",
+      "name": "Lahan Terbuka",
+      "color": "#d2b48c",
+      "ha": 126.41,
+      "pct": 22.1
+    }
+  ]
+}

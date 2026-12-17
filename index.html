@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIPP IKN Digital Twin — Teknik Geodesi UGM</title>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.123/Build/Cesium/Widgets/widgets.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <!-- Header Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <button id="btnToggleLeft" class="icon-toggle" title="Sembunyikan/Tampilkan Panel Kiri">☰</button>
+      <div class="badge">3D DIGITAL TWIN</div>
+      <div>
+        <h1>KIPP Ibu Kota Nusantara</h1>
+        <p>Point Cloud, Orthophoto &amp; Analisis Spasial 3D · Teknik Geodesi UGM</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="cam-presets">
+        <button id="btnOverview" class="btn active">Overview KIPP</button>
+        <button id="btnTopDown" class="btn">Tampak Atas</button>
+        <button id="btnResetCam" class="btn" title="Kembalikan kamera ke posisi awal">Reset Camera</button>
+      </div>
+      <button id="compassBtn" class="compass-btn" title="Klik untuk menghadap ke Utara">
+        <svg id="compassSvg" viewBox="0 0 36 36" width="28" height="28">
+          <circle cx="18" cy="18" r="16" fill="none" stroke="#334155" stroke-width="1.5"/>
+          <polygon points="18,4 22,18 18,15 14,18" fill="#2dd4bf"/>
+          <polygon points="18,32 22,18 18,21 14,18" fill="#64748b"/>
+          <text x="18" y="11" text-anchor="middle" font-size="6" font-weight="700" fill="#0f172a">N</text>
+        </svg>
+      </button>
+      <button id="btnToggleRight" class="icon-toggle" title="Sembunyikan/Tampilkan Panel Kanan">◨</button>
+    </div>
+  </header>
+
+  <!-- Left Panel: Layer Control (Grouped) & Building List -->
+  <aside id="leftPanel" class="panel panel-left">
+    <section class="card scroll-card">
+      <div class="card-head">
+        <h2>Layer Control</h2>
+      </div>
+
+      <!-- Group 1: Data Dasar -->
+      <div class="layer-group">
+        <button class="group-header" data-target="grpBase">
+          <span>Data Dasar</span><span class="chev">▾</span>
+        </button>
+        <div id="grpBase" class="group-body">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkBasemap" checked />
+            <span>Basemap (OpenStreetMap)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkOrtho" checked />
+            <span>Orthophoto KIPP IKN</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkHillshade" />
+            <span>Hillshade DTM</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkTerrain" checked />
+            <span>Terrain 3D (DTM 0,5 m)</span>
+          </label>
+          <div class="slider-row">
+            <span>Opasitas Orthophoto</span>
+            <input type="range" id="rngOrthoAlpha" min="0" max="1" step="0.05" value="1" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Group 2: Bangunan -->
+      <div class="layer-group">
+        <button class="group-header" data-target="grpBldg">
+          <span>Bangunan 3D</span><span class="chev">▾</span>
+        </button>
+        <div id="grpBldg" class="group-body">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkLOD2" checked />
+            <span>Model LOD2</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkShadows" checked />
+            <span>Bayangan 3D &amp; Pencahayaan</span>
+          </label>
+          <div class="slider-row">
+            <span>Simulasi Matahari (WITA): <strong id="sunTimeLbl">09:30</strong></span>
+            <input type="range" id="rngSunHour" min="6" max="18" step="0.5" value="9.5" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Group 3: Tutupan Lahan -->
+      <div class="layer-group">
+        <button class="group-header" data-target="grpLULC">
+          <span>Tutupan Lahan</span><span class="chev">▾</span>
+        </button>
+        <div id="grpLULC" class="group-body collapsed">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkLCWater" />
+            <span class="swatch" style="background:#6fa8dc"></span>
+            <span>Tubuh Air <small id="pctWater" class="muted"></small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkLCVeg" />
+            <span class="swatch" style="background:#8fbc8f"></span>
+            <span>Vegetasi <small id="pctVeg" class="muted"></small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkLCBuilt" />
+            <span class="swatch" style="background:#7b8fa1"></span>
+            <span>Lahan Terbangun <small id="pctBuilt" class="muted"></small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkLCOpen" />
+            <span class="swatch" style="background:#d2b48c"></span>
+            <span>Lahan Terbuka <small id="pctOpen" class="muted"></small></span>
+          </label>
+          <div class="slider-row">
+            <span>Transparansi Tutupan Lahan</span>
+            <input type="range" id="rngLCAlpha" min="0.1" max="1" step="0.05" value="0.75" />
+          </div>
+          <p class="note-txt">Sumber: Klasifikasi Ortho 0,5 m + nDSM + Slope (<span id="lcTotalHa">-</span> ha).</p>
+        </div>
+      </div>
+
+      <!-- Group 4: Analisis & Simulasi Genangan -->
+      <div class="layer-group">
+        <button class="group-header" data-target="grpFlood">
+          <span>Simulasi Genangan</span><span class="chev">▾</span>
+        </button>
+        <div id="grpFlood" class="group-body collapsed">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkFlood" />
+            <span>Aktifkan Simulasi Genangan</span>
+          </label>
+          <div class="slider-row">
+            <span>Intensitas Hujan: <strong id="rainIntLbl">60</strong> mm/jam</span>
+            <input type="range" id="rngRainInt" min="10" max="150" step="5" value="60" />
+          </div>
+          <div class="slider-row">
+            <span>Durasi Hujan: <strong id="rainDurLbl">2.0</strong> jam</span>
+            <input type="range" id="rngRainDur" min="0.5" max="6" step="0.5" value="2" />
+          </div>
+          <div class="flood-stats">
+            <div><span>Luas Potensi Tergenang:</span><strong id="floodAreaVal">-</strong></div>
+            <div><span>Kedalaman Maks / Rata2:</span><strong id="floodDepthVal">-</strong></div>
+          </div>
+          <div class="flood-legend">
+            <span><i style="background:#7dd3fc"></i>&lt;0.25m</span>
+            <span><i style="background:#38bdf8"></i>0.25-0.5m</span>
+            <span><i style="background:#0284c7"></i>0.5-1.0m</span>
+            <span><i style="background:#1e3a8a"></i>&gt;1.0m</span>
+          </div>
+          <p class="note-txt">Simulasi ilustratif berbasis cekungan DTM &amp; koefisien limpasan tutupan lahan (bukan prediksi banjir tervalidasi).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Building Search & List -->
+    <section class="card list-card">
+      <div class="card-head">
+        <h2>Daftar Gedung (<span id="bldgCount">0</span>)</h2>
+        <button id="btnCollapseBldg" class="btn btn-xs" title="Ciutkan/Buka Daftar Gedung">▾</button>
+      </div>
+      <div id="bldgBody" class="bldg-body">
+        <input type="text" id="bldgSearch" class="search-input" placeholder="Cari nama atau ID (mis. Kemenko 3)..." />
+        <div id="buildingList" class="bldg-list">Memuat model bangunan...</div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- Right Panel: Environment API & Attribute Inspector -->
+  <aside id="rightPanel" class="panel panel-right">
+    <section class="card env-card">
+      <div class="card-head">
+        <h2>Lingkungan Real-Time</h2>
+        <div class="head-actions">
+          <button id="btnRefreshEnv" class="btn btn-xs" title="Perbarui API">↻</button>
+          <button id="btnCollapseEnv" class="btn btn-xs" title="Ciutkan/Buka">▾</button>
+        </div>
+      </div>
+      <div id="envBody">
+        <div class="env-grid">
+          <div class="env-tile"><span class="env-lbl">Temperatur</span><strong id="envTemp" class="env-val">-- °C</strong></div>
+          <div class="env-tile"><span class="env-lbl">Kelembapan</span><strong id="envHum" class="env-val">-- %</strong></div>
+          <div class="env-tile"><span class="env-lbl">Curah Hujan</span><strong id="envRain" class="env-val">-- mm</strong></div>
+          <div class="env-tile"><span class="env-lbl">Angin</span><strong id="envWind" class="env-val">-- km/h</strong></div>
+          <div class="env-tile"><span class="env-lbl">PM2.5</span><strong id="envPM25" class="env-val">-- µg/m³</strong></div>
+          <div class="env-tile"><span class="env-lbl">AQI (EU)</span><strong id="envAQI" class="env-val">--</strong></div>
+        </div>
+        <div class="env-meta">
+          <span id="envSource">Open-Meteo · KIPP IKN</span>
+          <span id="envTimer">Auto-refresh: 300s</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="inspectorPanel" class="card hidden">
+      <div class="card-head">
+        <h2 id="inspTitle">Detail Objek</h2>
+        <button id="btnCloseInsp" class="icon-btn" title="Tutup">✕</button>
+      </div>
+      <table class="attr-table">
+        <tbody id="inspBody"></tbody>
+      </table>
+      <button id="btnZoomSelected" class="btn btn-primary full-w">Zoom ke Bangunan</button>
+    </section>
+  </aside>
+
+  <!-- Footer Status -->
+  <footer class="statusbar">
+    <span id="statusText">Memuat Terrain DTM &amp; Model LOD2...</span>
+    <span id="coordText">Lon: - | Lat: - | Elev: -</span>
+  </footer>
+
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.123/Build/Cesium/Cesium.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
