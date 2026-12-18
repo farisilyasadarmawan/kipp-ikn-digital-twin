@@ -107,8 +107,9 @@ async function init() {
   viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#1e293b");
   viewer.scene.globe.depthTestAgainstTerrain = true;
   viewer.scene.globe.enableLighting = true;
-  viewer.shadowMap.softShadows = true;
-  viewer.shadowMap.size = 2048;
+  viewer.scene.globe.maximumScreenSpaceError = 3;
+  viewer.shadowMap.softShadows = false;
+  viewer.shadowMap.size = 1024;
 
   // 3. Configure Smooth Free 3D Camera Navigation
   // Left-drag = Orbit/Tilt, Right-drag = Pan, Wheel = Zoom
@@ -173,10 +174,9 @@ async function init() {
     lcLayers[key] = lyr;
   });
 
-  // 6. Load Land Cover Stats, Flood Grid, Buildings, and Env API
+  // 6. Load Land Cover Stats & Buildings (lazy-load flood_grid.bin only when Flood Sim is toggled)
   await Promise.all([
     loadLandCoverStats(),
-    loadFloodGrid(),
     loadLOD2Buildings(),
   ]);
   createEnvBeacon();
@@ -228,12 +228,15 @@ async function updateFloodOverlay() {
     viewer.imageryLayers.remove(floodLayer, true);
     floodLayer = null;
   }
-  if (!active || !floodData || !floodMeta) {
-    if (!active) {
-      document.getElementById("floodAreaVal").textContent = "-";
-      document.getElementById("floodDepthVal").textContent = "-";
-    }
+  if (!active) {
+    document.getElementById("floodAreaVal").textContent = "-";
+    document.getElementById("floodDepthVal").textContent = "-";
     return;
+  }
+  if (!floodData || !floodMeta) {
+    document.getElementById("floodAreaVal").textContent = "Memuat grid...";
+    await loadFloodGrid();
+    if (reqId !== floodRequestId || !document.getElementById("chkFlood").checked || !floodData || !floodMeta) return;
   }
 
   const intensity = parseFloat(document.getElementById("rngRainInt").value); // mm/hr

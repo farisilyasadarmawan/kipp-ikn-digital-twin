@@ -134,7 +134,8 @@ html, body, #cesiumContainer {
 
 .scroll-card {
   overflow-y: auto;
-  max-height: 54vh;
+  flex: 1 1 auto;
+  min-height: 170px;
 }
 
 .card h2 {
@@ -236,8 +237,8 @@ html, body, #cesiumContainer {
 .flood-legend span { display: flex; align-items: center; gap: 3px; }
 .flood-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 
-.list-card { display: flex; flex-direction: column; overflow: hidden; flex: 0 1 auto; }
-.bldg-body { display: flex; flex-direction: column; overflow: hidden; flex: 1; min-height: 150px; }
+.list-card { display: flex; flex-direction: column; overflow: hidden; flex: 0 0 auto; max-height: 215px; }
+.bldg-body { display: flex; flex-direction: column; overflow: hidden; }
 .search-input {
   width: 100%;
   background: var(--bg-card-inner);
@@ -251,7 +252,7 @@ html, body, #cesiumContainer {
 }
 .search-input:focus { border-color: var(--accent); }
 
-.bldg-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.bldg-list { overflow-y: auto; max-height: 138px; display: flex; flex-direction: column; gap: 4px; }
 .bldg-item {
   display: flex;
   justify-content: space-between;
